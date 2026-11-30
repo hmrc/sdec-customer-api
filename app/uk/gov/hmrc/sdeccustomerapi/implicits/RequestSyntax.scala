@@ -22,7 +22,7 @@ import uk.gov.hmrc.sdeccustomerapi.error.ErrorMessage
 
 object RequestSyntax {
 
-  implicit class JsonRequestOps(request: Request[JsValue]) {
+  extension (request: Request[JsValue]) {
     def bodyAs[B](implicit reads: Reads[B]): Either[ErrorMessage, B] =
       request.body.validate[B] match {
         case JsSuccess(b, _) => Right(b)
