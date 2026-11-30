@@ -30,6 +30,7 @@ import uk.gov.hmrc.sdeccustomerapi.model.{SdecErrorResponse, ThreadReference, Th
 import uk.gov.hmrc.sdeccustomerapi.service.IpaasServiceAlgebra
 
 import java.util.Date
+import scala.concurrent.ExecutionContext.Implicits.global
 import scala.concurrent.Future
 import scala.util.{Success, Try}
 

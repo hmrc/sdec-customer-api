@@ -27,10 +27,11 @@ import javax.inject.{Inject, Singleton}
 import scala.concurrent.{ExecutionContext, Future}
 
 @Singleton
-class FileController @Inject(
-                              cc: ControllerComponents,
-                              fileMetadataService: FileMetadataService
-                            )(using ExecutionContext) extends AbstractController(cc) {
+class FileController @Inject (
+  cc:                  ControllerComponents,
+  fileMetadataService: FileMetadataService
+)(using ExecutionContext)
+    extends AbstractController(cc) {
 
   def saveFile(threadRef: String): Action[JsValue] =
     Action.async(cc.parsers.json) { request =>

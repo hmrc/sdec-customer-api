@@ -1,7 +1,7 @@
 
 # sdec-customer-api
 
-This is a placeholder README.md for a new repository
+This is a template README.md for a new repository
 
 ### License
 
