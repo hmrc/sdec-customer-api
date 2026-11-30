@@ -21,7 +21,7 @@ import play.api.mvc.Request
 
 object RequestSyntax {
 
-  implicit class JsonRequestOps(request: Request[JsValue]) {
+  extension (request: Request[JsValue]) {
     def bodyAs[B](implicit reads: Reads[B]): Either[List[String], B] =
       request.body.validate[B] match {
         case JsSuccess(b, _) => Right(b)
