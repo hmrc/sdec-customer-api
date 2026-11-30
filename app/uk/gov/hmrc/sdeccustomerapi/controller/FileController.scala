@@ -24,14 +24,13 @@ import uk.gov.hmrc.sdeccustomerapi.model.api.FileMetadataRequest
 import uk.gov.hmrc.sdeccustomerapi.service.FileMetadataService
 
 import javax.inject.{Inject, Singleton}
-import scala.concurrent.ExecutionContext.Implicits.global
-import scala.concurrent.Future
+import scala.concurrent.{ExecutionContext, Future}
 
 @Singleton
-class FileController @Inject (
-  cc:                  ControllerComponents,
-  fileMetadataService: FileMetadataService
-) extends AbstractController(cc) {
+class FileController @Inject(
+                              cc: ControllerComponents,
+                              fileMetadataService: FileMetadataService
+                            )(using ExecutionContext) extends AbstractController(cc) {
 
   def saveFile(threadRef: String): Action[JsValue] =
     Action.async(cc.parsers.json) { request =>
