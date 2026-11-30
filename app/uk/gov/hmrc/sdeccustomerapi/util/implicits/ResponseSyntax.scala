@@ -24,15 +24,15 @@ import uk.gov.hmrc.http.{HeaderCarrier, HttpResponse, UpstreamErrorResponse}
 import uk.gov.hmrc.sdeccustomerapi.model.SdecErrorResponse
 import uk.gov.hmrc.sdeccustomerapi.util.RequestAwareLogger
 
-import scala.concurrent.ExecutionContext.Implicits.global
-import scala.concurrent.Future
+import scala.concurrent.{ExecutionContext, Future}
 
 object ResponseSyntax {
 
   implicit class ResponseOps(f: Future[Either[UpstreamErrorResponse, HttpResponse]]) {
 
     private val logger = new RequestAwareLogger(this.getClass)
-    def withResponseHandling()(implicit headerCarrier: HeaderCarrier): Future[Result] =
+
+    def withResponseHandling()(using headerCarrier: HeaderCarrier, ec: ExecutionContext): Future[Result] =
       f.map {
         case Left(upstreamErrorResponse: UpstreamErrorResponse) =>
           InternalServerError(
