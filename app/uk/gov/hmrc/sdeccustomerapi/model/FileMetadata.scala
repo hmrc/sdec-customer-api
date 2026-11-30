@@ -31,7 +31,7 @@ final case class FileMetadata(
 )
 
 object FileMetadata {
-  implicit val writes: OWrites[FileMetadata] = (
+  given writes: OWrites[FileMetadata] = (
     (__ \ "threadReference").write[String] and
       (__ \ "filename").write[String] and
       (__ \ "s3Bucket").write[String] and
