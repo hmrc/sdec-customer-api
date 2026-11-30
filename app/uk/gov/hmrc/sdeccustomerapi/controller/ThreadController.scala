@@ -25,7 +25,7 @@ import uk.gov.hmrc.sdeccustomerapi.model.{SdecErrorResponse, ThreadReference, Th
 import uk.gov.hmrc.sdeccustomerapi.service.IpaasServiceAlgebra
 import uk.gov.hmrc.sdeccustomerapi.util.RequestAwareLogger
 import uk.gov.hmrc.sdeccustomerapi.util.implicits.RequestSyntax.JsonRequestOps
-import uk.gov.hmrc.sdeccustomerapi.util.implicits.ResponseSyntax.ResponseOps
+import uk.gov.hmrc.sdeccustomerapi.util.implicits.ResponseSyntax.*
 
 import javax.inject.{Inject, Singleton}
 import scala.concurrent.{ExecutionContext, Future}
