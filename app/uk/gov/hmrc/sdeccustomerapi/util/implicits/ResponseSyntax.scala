@@ -29,7 +29,7 @@ import scala.concurrent.{ExecutionContext, Future}
 object ResponseSyntax {
   extension (f: Future[Either[UpstreamErrorResponse, HttpResponse]]) {
 
-    private val logger = new RequestAwareLogger(this.getClass)
+    private def logger = new RequestAwareLogger(this.getClass)
 
     def withResponseHandling()(using headerCarrier: HeaderCarrier, ec: ExecutionContext): Future[Result] =
       f.map {

@@ -35,8 +35,7 @@ class ThreadController @Inject() (
   cc:           ControllerComponents,
   authAction:   AuthenticatedActionBuilder,
   ipaasService: IpaasServiceAlgebra
-)(using ec: ExecutionContext)
-    extends BackendController(cc) {
+) extends BackendController(cc) {
 
   private val logger = new RequestAwareLogger(this.getClass)
 
