@@ -27,9 +27,9 @@ import uk.gov.hmrc.sdeccustomerapi.util.RequestAwareLogger
 import scala.concurrent.{ExecutionContext, Future}
 
 object ResponseSyntax {
-  extension (f: Future[Either[UpstreamErrorResponse, HttpResponse]]) {
+  private val logger = new RequestAwareLogger(this.getClass)
 
-    private def logger = new RequestAwareLogger(this.getClass)
+  extension (f: Future[Either[UpstreamErrorResponse, HttpResponse]]) {
 
     def withResponseHandling()(using headerCarrier: HeaderCarrier, ec: ExecutionContext): Future[Result] =
       f.map {
