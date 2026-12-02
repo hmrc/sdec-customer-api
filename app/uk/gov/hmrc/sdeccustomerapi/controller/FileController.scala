@@ -19,8 +19,8 @@ package uk.gov.hmrc.sdeccustomerapi.controller
 import play.api.libs.json.*
 import play.api.mvc.*
 import uk.gov.hmrc.sdeccustomerapi.implicits.RequestSyntax.*
-import uk.gov.hmrc.sdeccustomerapi.model.{FileMetadata, SdecErrorResponse, ThreadReference}
 import uk.gov.hmrc.sdeccustomerapi.model.api.FileMetadataRequest
+import uk.gov.hmrc.sdeccustomerapi.model.{FileMetadata, SdecErrorResponse, ThreadReference}
 import uk.gov.hmrc.sdeccustomerapi.service.FileMetadataService
 
 import javax.inject.{Inject, Singleton}
