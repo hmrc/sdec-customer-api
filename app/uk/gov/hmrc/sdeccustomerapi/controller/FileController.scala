@@ -19,7 +19,7 @@ package uk.gov.hmrc.sdeccustomerapi.controller
 import play.api.libs.json.*
 import play.api.mvc.*
 import uk.gov.hmrc.sdeccustomerapi.implicits.RequestSyntax.*
-import uk.gov.hmrc.sdeccustomerapi.model.FileMetadata
+import uk.gov.hmrc.sdeccustomerapi.model.{FileMetadata, SdecErrorResponse, ThreadReference}
 import uk.gov.hmrc.sdeccustomerapi.model.api.FileMetadataRequest
 import uk.gov.hmrc.sdeccustomerapi.service.FileMetadataService
 
@@ -33,15 +33,20 @@ class FileController @Inject (
 )(using ExecutionContext)
     extends AbstractController(cc) {
 
-  def saveFile(threadRef: String): Action[JsValue] =
+  def saveFile(threadReference: String): Action[JsValue] =
     Action.async(cc.parsers.json) { request =>
-      request.bodyAs[FileMetadataRequest] match {
-        case Right(fileMetadataRequest) =>
-          fileMetadataService
-            .saveFile(fileMetadataRequest.toFileMetadata(threadRef))
-            .map(fm => Created(Json.toJson(fm)))
-        case Left(errorMessage) =>
-          Future.successful(BadRequest(s"Malformed file metadata body: $errorMessage"))
+      ThreadReference.from(threadReference) match {
+        case Left(error) =>
+          Future.successful(BadRequest(Json.toJson(SdecErrorResponse(error))))
+        case Right(validReference) =>
+          request.bodyAs[FileMetadataRequest] match {
+            case Right(fileMetadataRequest) =>
+              fileMetadataService
+                .saveFile(fileMetadataRequest.toFileMetadata(validReference))
+                .map(fm => Created(Json.toJson(fm)))
+            case Left(errorMessage) =>
+              Future.successful(BadRequest(s"Malformed file metadata body: $errorMessage"))
+          }
       }
     }
 

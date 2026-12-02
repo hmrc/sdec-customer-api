@@ -7,4 +7,4 @@ POST       /thread-access               uk.gov.hmrc.sdeccustomerapi.controller.T
 GET         /api/v1/thread/:threadReference        uk.gov.hmrc.sdeccustomerapi.controller.ThreadController.getThread(threadReference: String)
 PUT         /api/v1/thread/:threadReference        uk.gov.hmrc.sdeccustomerapi.controller.ThreadController.updateThread(threadReference: String)
 
-POST        /api/v1/thread/:threadRef/file        uk.gov.hmrc.sdeccustomerapi.controller.FileController.saveFile(threadRef: String)
+POST        /api/v1/thread/:threadReference/file        uk.gov.hmrc.sdeccustomerapi.controller.FileController.saveFile(threadReference: String)

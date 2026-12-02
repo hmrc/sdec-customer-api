@@ -18,7 +18,7 @@ package uk.gov.hmrc.sdeccustomerapi.model.api
 
 import play.api.libs.functional.syntax.*
 import play.api.libs.json.*
-import uk.gov.hmrc.sdeccustomerapi.model.FileMetadata
+import uk.gov.hmrc.sdeccustomerapi.model.{FileMetadata, ThreadReference}
 
 final case class FileMetadataRequest(
   filename: String,
@@ -28,9 +28,9 @@ final case class FileMetadataRequest(
   fileSize: Long,
   fileType: String
 ) {
-  def toFileMetadata(threadReference: String): FileMetadata =
+  def toFileMetadata(threadReference: ThreadReference): FileMetadata =
     FileMetadata(
-      threadReference,
+      threadReference.value,
       filename,
       s3Bucket,
       fileKey,

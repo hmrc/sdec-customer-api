@@ -45,7 +45,7 @@ class FileControllerSpec extends AnyWordSpec with Matchers with GuiceOneAppPerSu
   val fakeBody: JsObject = Json.obj(
     "filename" -> "someFilename",
     "s3Bucket" -> "someS3Bucket",
-    "fileKey"  -> "someFileKey",
+    "fileKey" -> "someFileKey",
     "fileEtag" -> "someFileEtag",
     "fileSize" -> 1,
     "fileType" -> "someFileType"
@@ -57,20 +57,31 @@ class FileControllerSpec extends AnyWordSpec with Matchers with GuiceOneAppPerSu
 
   "saveFile" should {
     "return the file metadata with the given threadRef when given valid body" in {
-      val threadRef = "threadRef1"
-      val request   = fakeRequest("threadRef1")
+      val threadRef = "ABC12345123412"
+      val request = fakeRequest("ABC12345123412")
 
       val result = call(controller.saveFile(threadRef), request)
 
-      status(result)      shouldBe Status.CREATED
+      status(result) shouldBe Status.CREATED
       contentType(result) shouldBe Some("application/json")
       contentAsJson(result) mustBe Json.obj("threadReference" -> threadRef) ++ fakeBody
     }
 
+    "return the 400 if given an invalid threadRef" in {
+      val threadRef = "invalid_thread_ref"
+      val request = fakeRequest("invalid_thread_ref")
+
+      val result = call(controller.saveFile(threadRef), request)
+
+      status(result) shouldBe Status.BAD_REQUEST
+      contentAsJson(result) mustBe Json.obj("message" -> "Invalid thread reference")
+    }
+
+
     "return the 400 if given invalid body" in {
-      val threadRef   = "threadRef1"
+      val threadRef = "threadRef1"
       val invalidBody = Json.obj(
-        "filename1"   -> "someFilename",
+        "filename1" -> "someFilename",
         "s3Bucket123" -> "someS3Bucket"
       )
       val request = fakeRequest("threadRef1")
