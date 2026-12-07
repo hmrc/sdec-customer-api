@@ -19,6 +19,7 @@ package uk.gov.hmrc.sdeccustomerapi.controller
 import play.api.libs.json.*
 import play.api.mvc.*
 import uk.gov.hmrc.sdeccustomerapi.implicits.RequestSyntax.*
+import uk.gov.hmrc.sdeccustomerapi.infrastructure.AuthenticatedActionBuilder
 import uk.gov.hmrc.sdeccustomerapi.model.api.FileMetadataRequest
 import uk.gov.hmrc.sdeccustomerapi.model.{FileMetadata, SdecErrorResponse, ThreadReference}
 import uk.gov.hmrc.sdeccustomerapi.service.FileMetadataService
@@ -29,12 +30,13 @@ import scala.concurrent.{ExecutionContext, Future}
 @Singleton
 class FileController @Inject (
   cc:                  ControllerComponents,
+  authAction:          AuthenticatedActionBuilder,
   fileMetadataService: FileMetadataService
 )(using ExecutionContext)
     extends AbstractController(cc) {
 
   def saveFile(threadReference: String): Action[JsValue] =
-    Action.async(cc.parsers.json) { request =>
+    authAction.async { request =>
       ThreadReference.from(threadReference) match {
         case Left(error) =>
           Future.successful(BadRequest(Json.toJson(SdecErrorResponse(error))))
