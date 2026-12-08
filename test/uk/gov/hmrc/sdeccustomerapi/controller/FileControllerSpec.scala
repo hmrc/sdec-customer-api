@@ -16,31 +16,58 @@
 
 package uk.gov.hmrc.sdeccustomerapi.controller
 
+import com.nimbusds.jwt.JWTClaimsSet
 import org.apache.pekko.actor.ActorSystem
 import org.apache.pekko.stream.Materializer
 import org.scalatest.matchers.must.Matchers.mustBe
 import org.scalatest.matchers.should.Matchers
 import org.scalatest.wordspec.AnyWordSpec
-import org.scalatestplus.play.guice.GuiceOneAppPerSuite
-import play.api.Application
 import play.api.http.Status
-import play.api.inject.guice.GuiceApplicationBuilder
 import play.api.libs.json.{JsObject, JsValue, Json}
 import play.api.mvc.AnyContentAsJson
 import play.api.test.FakeRequest
 import play.api.test.Helpers.*
 import uk.gov.hmrc.sdeccustomerapi.controller.FileController
+import uk.gov.hmrc.sdeccustomerapi.infrastructure.{AuthenticatedActionBuilder, TokenValidator}
+import uk.gov.hmrc.sdeccustomerapi.model.FileMetadata
+import uk.gov.hmrc.sdeccustomerapi.service.FileMetadataService
 
-class FileControllerSpec extends AnyWordSpec with Matchers with GuiceOneAppPerSuite {
-  override def fakeApplication(): Application =
-    new GuiceApplicationBuilder()
-      .build()
+import java.util.Date
+import scala.concurrent.ExecutionContext.Implicits.global
+import scala.concurrent.{ExecutionContext, Future}
+import scala.util.{Success, Try}
+
+class FileControllerSpec extends AnyWordSpec with Matchers {
+
+  private lazy val cc = stubControllerComponents()
+
+  private val jwtValidator = new TokenValidator {
+    override def validate(token: String): Try[JWTClaimsSet] = {
+
+      val claimsSet = new JWTClaimsSet.Builder()
+        .subject("joe")
+        .expirationTime(new Date(1300819380 * 1000L))
+        .claim("http://example.com/is_root", true)
+        .build()
+
+      Success(claimsSet)
+    }
+  }
+
+  private lazy val authAction =
+    new AuthenticatedActionBuilder(
+      cc,
+      jwtValidator
+    )
+
+  val fileMetadataService: FileMetadataService = new FileMetadataService {
+    override def saveFile(fileMetadata: FileMetadata)(using ExecutionContext): Future[FileMetadata] =
+      Future.successful(fileMetadata)
+  }
 
   given system: ActorSystem = ActorSystem("test-system")
 
   given Materializer = Materializer(system)
-
-  private val controller = app.injector.instanceOf[FileController]
 
   val fakeBody: JsObject = Json.obj(
     "filename" -> "someFilename",
@@ -51,8 +78,11 @@ class FileControllerSpec extends AnyWordSpec with Matchers with GuiceOneAppPerSu
     "fileType" -> "someFileType"
   )
 
+  val controller: FileController = FileController(cc, authAction, fileMetadataService)
+
   def fakeRequest(threadRef: String): FakeRequest[AnyContentAsJson] =
     FakeRequest("POST", s"/api/v1/thread/$threadRef/file ")
+      .withHeaders("Authorization" -> "Bearer token", "Content-Type" -> "application/json")
       .withJsonBody(fakeBody)
 
   "saveFile" should {
